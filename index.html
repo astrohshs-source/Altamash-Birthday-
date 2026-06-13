@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altamash — The Legend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&family=Space+Mono:ital@0;1&display=swap');
+
+  :root {
+    --gold: #FFD700;
+    --orange: #FF6B00;
+    --dark: #0A0A0F;
+    --mid: #111118;
+    --card: #16161E;
+    --text: #E8E8F0;
+    --dim: #666680;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: difference;
+    transition: transform 0.1s;
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: opacity 0.8s ease;
+  }
+
+  .loading-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .load-bar-wrap {
+    width: 260px;
+    height: 3px;
+    background: #222;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .load-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    animation: load 2.2s ease forwards;
+    width: 0%;
+  }
+  @keyframes load { to { width: 100%; } }
+
+  .intro-name {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(60px, 15vw, 140px);
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    margin-top: 30px;
+  }
+
+  /* ── MAIN PAGE ── */
+  #main { display: none; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 40px 20px;
+    overflow: hidden;
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,0,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 8s linear infinite;
+  }
+  @keyframes gridMove { to { background-position: 60px 60px; } }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 8px;
+    color: var(--orange);
+    margin-bottom: 20px;
+    animation: fadeDown 1s 0.2s both;
+  }
+
+  .hero-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(52px, 14vw, 130px);
+    line-height: 0.9;
+    text-align: center;
+    animation: fadeDown 1s 0.4s both;
+  }
+
+  .hero-title span.outline {
+    -webkit-text-stroke: 2px var(--gold);
+    color: transparent;
+  }
+
+  .hero-title span.fill {
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--dim);
+    letter-spacing: 3px;
+    margin-top: 18px;
+    animation: fadeDown 1s 0.6s both;
+  }
+
+  .hero-sub em { color: var(--gold); font-style: normal; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-30px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* Floating particles */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0)   rotate(0deg);   opacity: 0; }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .sec-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+
+  .sec-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(28px, 6vw, 52px);
+    line-height: 1.1;
+    margin-bottom: 40px;
+    color: var(--text);
+  }
+
+  /* STATS STRIP */
+  .stats {
+    background: var(--card);
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    padding: 40px 24px;
+  }
+
+  .stats-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 20px 30px;
+    flex: 1;
+    min-width: 160px;
+    border-right: 1px solid #222;
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 48px;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    margin-top: 6px;
+  }
+
+  /* ROAST CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2px;
+  }
+
+  .roast-card {
+    background: var(--card);
+    padding: 28px 24px;
+    border: 1px solid #1e1e2a;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .roast-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,0,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .roast-card:hover::before { opacity: 1; }
+  .roast-card:hover { border-color: var(--orange); transform: translateY(-3px); }
+
+  .roast-icon { font-size: 32px; margin-bottom: 14px; }
+
+  .roast-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .roast-text {
+    font-size: 15px;
+    color: var(--dim);
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  /* TIMELINE */
+  .timeline { position: relative; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--orange), transparent);
+  }
+
+  .tl-item {
+    padding-left: 36px;
+    margin-bottom: 50px;
+    position: relative;
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: -6px;
+    top: 4px;
+    width: 13px; height: 13px;
+    background: var(--orange);
+    border-radius: 50%;
+    border: 2px solid var(--dark);
+    box-shadow: 0 0 12px var(--orange);
+  }
+
+  .tl-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--orange);
+    margin-bottom: 6px;
+  }
+
+  .tl-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .tl-desc {
+    font-size: 15px;
+    color: var(--dim);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* FINAL SLIDE */
+  .final {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,107,0,0.12) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  .final-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 8px;
+    color: var(--orange);
+    margin-bottom: 20px;
+  }
+
+  .final-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(36px, 10vw, 90px);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .final-sub {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dim);
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 50px;
+  }
+
+  .final-sub strong { color: var(--gold); }
+
+  /* BIG BUTTON */
+  .big-btn {
+    padding: 18px 48px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 20px;
+    letter-spacing: 3px;
+    border: none;
+    border-radius: 3px;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    color: #000;
+    transition: transform 0.2s;
+  }
+
+  .big-btn:hover { transform: scale(1.05); }
+
+  .big-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .big-btn:hover::after { opacity: 1; }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid #1a1a24;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* CONFETTI canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    display: none;
+  }
+
+  /* KABOOM screen */
+  #kaboom {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 300;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+  }
+
+  .kaboom-text {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(28px, 8vw, 72px);
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    animation: zoomIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .kaboom-sub {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--dim);
+    max-width: 560px;
+    line-height: 1.7;
+    animation: fadeDown 0.8s 0.4s both;
+  }
+
+  .kaboom-sub strong { color: var(--gold); }
+
+  @keyframes zoomIn {
+    from { opacity:0; transform:scale(0.4); }
+    to   { opacity:1; transform:scale(1); }
+  }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ── INTRO ── -->
+<div id="intro">
+  <div class="loading-text">LOADING LEGEND...</div>
+  <div class="load-bar-wrap"><div class="load-bar"></div></div>
+  <div class="intro-name" id="introName">ALTAMASH</div>
+</div>
+
+<!-- ── MAIN ── -->
+<div id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="grid-bg"></div>
+    <div class="hero-tag">EST. BEST FRIEND SINCE DAY ONE</div>
+    <h1 class="hero-title">
+      <span class="fill">ALT</span><br>
+      <span class="outline">AMASH</span>
+    </h1>
+    <p class="hero-sub">THE <em>REAL</em> ONE</p>
+    <div class="scroll-hint">▼ SCROLL DOWN ▼</div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-num">01</div>
+        <div class="stat-label">RANK IN MY LIFE</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">MEMORIES MADE</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">FUCKS GIVEN TOGETHER</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">REAL ONES ONLY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROAST SECTION -->
+  <section class="section">
+    <div class="sec-label reveal">THE HONEST REVIEW</div>
+    <h2 class="sec-title reveal">Why Altamash<br>is Built Different</h2>
+    <div class="card-grid">
+      <div class="roast-card reveal">
+        <div class="roast-icon">🔥</div>
+        <div class="roast-title">CHAOS AGENT</div>
+        <div class="roast-text">Every plan somehow becomes an adventure when you're involved. Nobody knows how. Nobody asks.</div>
+      </div>
+      <div class="roast-card reveal">
+        <div class="roast-icon">🎯</div>
+        <div class="roast-title">BRUTALLY HONEST</div>
+        <div class="roast-text">Will tell you the truth even when you don't want to hear it. That's rare. That's gold.</div>
+      </div>
+      <div class="roast-card reveal">
+        <div class="roast-icon">👑</div>
+        <div class="roast-title">ZERO FAKE</div>
+        <div class="roast-text">No filters, no performance. Just raw, uncut Altamash — the same version in public and private.</div>
+      </div>
+      <div class="roast-card reveal">
+        <div class="roast-icon">🛡️</div>
+        <div class="roast-title">RIDE OR DIE</div>
+        <div class="roast-text">Disappeared for weeks? Comes back like nothing happened and picks up exactly where you left off.</div>
+      </div>
+      <div class="roast-card reveal">
+        <div class="roast-icon">😂</div>
+        <div class="roast-title">COMEDY WEAPON</div>
+        <div class="roast-text">Responsible for 90% of my stomach aches from laughing too hard. The other 10% is also him.</div>
+      </div>
+      <div class="roast-card reveal">
+        <div class="roast-icon">🧠</div>
+        <div class="roast-title">STREET SMART</div>
+        <div class="roast-text">Knows things no textbook teaches. The guy has figured out life in ways that don't make sense.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- TIMELINE -->
+  <section class="section">
+    <div class="sec-label reveal">THE JOURNEY</div>
+    <h2 class="sec-title reveal">Our Story,<br>Unfiltered</h2>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-year">CHAPTER 01</div>
+        <div class="tl-title">First Met</div>
+        <div class="tl-desc">Didn't think this guy would matter. Classic mistake. Life had other plans.</div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-year">CHAPTER 02</div>
+        <div class="tl-title">The First Inside Joke</div>
+        <div class="tl-desc">You know the one. Still hits every time. Other people look confused. Perfect.</div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-year">CHAPTER 03</div>
+        <div class="tl-title">When It Got Real</div>
+        <div class="tl-desc">That one time everything went sideways and Altamash showed up — no questions, just present. That's when I knew.</div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-year">CHAPTER ∞</div>
+        <div class="tl-title">Still Going</div>
+        <div class="tl-desc">No expiry date on this one. Some friendships age. This one just gets sharper.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- FINAL -->
+  <section class="final">
+    <div class="final-bg"></div>
+    <div class="final-label">THE VERDICT</div>
+    <h2 class="final-title">
+      <span style="background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">LEGEND.<br>CERTIFIED.</span>
+    </h2>
+    <p class="final-sub">
+      Not everyone gets a friend like Altamash.<br>
+      <strong>I did. Lucky me.</strong>
+    </p>
+    <button class="big-btn" onclick="kaboom()">TAP IF YOU'RE THE MAN 💥</button>
+  </section>
+
+</div>
+
+<!-- KABOOM -->
+<div id="kaboom">
+  <div class="kaboom-text">YO ALTAMASH 🔥<br>YOU ABSOLUTE LEGEND</div>
+  <div class="kaboom-sub">
+    Real ones are hard to find.<br>
+    You're <strong>1 in a billion</strong>, bhai.<br><br>
+    Stay exactly who you are —<br>the world needs more of that energy. 👑
+  </div>
+</div>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX - 10 + 'px';
+    cur.style.top  = e.clientY - 10 + 'px';
+  });
+
+  // Particles
+  const icons = ['⚡','🔥','👑','💥','🎯','✨','🏆','💫'];
+  setInterval(() => {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.bottom = '-40px';
+    p.style.animationDuration = (5 + Math.random() * 4) + 's';
+    p.style.animationDelay = '0s';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 9000);
+  }, 600);
+
+  // Intro sequence
+  setTimeout(() => {
+    const nm = document.getElementById('introName');
+    nm.style.opacity = 1;
+    nm.style.transform = 'scale(1)';
+  }, 800);
+
+  setTimeout(() => {
+    const intro = document.getElementById('intro');
+    intro.style.opacity = '0';
+    intro.style.pointerEvents = 'none';
+    setTimeout(() => {
+      intro.style.display = 'none';
+      document.getElementById('main').style.display = 'block';
+      initReveal();
+    }, 800);
+  }, 2800);
+
+  // Scroll reveal
+  function initReveal() {
+    const items = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(el => obs.observe(el));
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    canvas.style.display = 'block';
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = Array.from({length: 180}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 8 + Math.random() * 10,
+      h: 5 + Math.random() * 6,
+      color: ['#FFD700','#FF6B00','#fff','#FF3399','#00FFAA'][Math.floor(Math.random()*5)],
+      rot: Math.random() * 360,
+      speed: 2 + Math.random() * 3,
+      rotSpeed: (Math.random()-0.5) * 4,
+      sway: (Math.random()-0.5) * 1.5,
+    }));
+
+    let frame;
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+        p.y += p.speed;
+        p.x += p.sway;
+        p.rot += p.rotSpeed;
+      });
+      frame = requestAnimationFrame(draw);
+    }
+    draw();
+    setTimeout(() => { cancelAnimationFrame(frame); canvas.style.display='none'; }, 4000);
+  }
+
+  // Kaboom
+  function kaboom() {
+    launchConfetti();
+    setTimeout(() => {
+      const kb = document.getElementById('kaboom');
+      kb.style.display = 'flex';
+      kb.style.animation = 'none';
+    }, 400);
+  }
+</script>
+</body>
+</html>
